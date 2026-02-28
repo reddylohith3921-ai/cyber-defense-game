@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Defense Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #020617;
+  color: #e5e7eb;
+  text-align: center;
+}
+
+header {
+  background: #0f172a;
+  padding: 20px;
+}
+
+.game-box {
+  background: #020617;
+  width: 90%;
+  max-width: 520px;
+  margin: 30px auto;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.alert {
+  font-size: 18px;
+  margin: 20px 0;
+}
+
+button, select {
+  padding: 10px 20px;
+  margin: 8px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+button:hover {
+  background: #334155;
+}
+
+.score {
+  font-size: 18px;
+  margin-top: 15px;
+}
+
+.leaderboard {
+  margin-top: 20px;
+  background: #0f172a;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+footer {
+  margin-top: 30px;
+  padding: 10px;
+  background: #0f172a;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🛡️ Cyber Defense Game</h1>
+  <p>SOC Analyst Simulation Game</p>
+</header>
+
+<div class="game-box">
+
+  <label>🎯 Select Difficulty:</label><br>
+  <select id="level">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+
+  <h2 id="timer">⏱️ Time: 30</h2>
+  <div class="alert" id="alertText">Press Start to begin</div>
+
+  <button onclick="respond('Block')">🚫 Block</button>
+  <button onclick="respond('Ignore')">❌ Ignore</button>
+  <button onclick="respond('Investigate')">🔍 Investigate</button>
+
+  <br>
+  <button onclick="startGame()">▶ Start Game</button>
+
+  <div class="score">
+    Score: <span id="score">0</span>
+  </div>
+
+  <div class="leaderboard">
+    🏆 High Score: <span id="highScore">0</span>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2025 Lohith Reddy | Cyber Game App</p>
+</footer>
+
+<script>
+let alerts = [
+  { text: "Multiple failed login attempts", correct: "Investigate" },
+  { text: "Known malware signature detected", correct: "Block" },
+  { text: "Suspicious email reported", correct: "Investigate" },
+  { text: "Normal user login", correct: "Ignore" },
+  { text: "Unauthorized access attempt", correct: "Block" }
+];
+
+let score = 0;
+let time = 30;
+let currentAlert;
+let timerInterval;
+
+let highScore = localStorage.getItem("highScore") || 0;
+document.getElementById("highScore").textContent = highScore;
+
+function startGame() {
+  score = 0;
+
+  let level = document.getElementById("level").value;
+  time = level === "easy" ? 40 : level === "medium" ? 30 : 20;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("timer").textContent = "⏱️ Time: " + time;
+
+  nextAlert();
+  clearInterval(timerInterval);
+
+  timerInterval = setInterval(() => {
+    time--;
+    document.getElementById("timer").textContent = "⏱️ Time: " + time;
+
+    if (time === 0) {
+      clearInterval(timerInterval);
+      endGame();
+    }
+  }, 1000);
+}
+
+function nextAlert() {
+  currentAlert = alerts[Math.floor(Math.random() * alerts.length)];
+  document.getElementById("alertText").textContent =
+    "🚨 Alert: " + currentAlert.text;
+}
+
+function respond(choice) {
+  if (time === 0) return;
+
+  if (choice === currentAlert.correct) {
+    score += 10;
+  } else {
+    score -= 5;
+  }
+
+  document.getElementById("score").textContent = score;
+  nextAlert();
+}
+
+function endGame() {
+  document.getElementById("alertText").textContent =
+    "Game Over! Final Score: " + score;
+
+  if (score > highScore) {
+    highScore = score;
+    localStorage.setItem("highScore", highScore);
+    document.getElementById("highScore").textContent = highScore;
+  }
+}
+</script>
+
+</body>
+</html>
